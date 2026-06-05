@@ -1267,17 +1267,23 @@ function renderChart(tipo) {
   if (tipo === 'receita') {
     // Linha de ritmo necessário para cada meta
     const ritmoBronze = historicoData.map(d => parseFloat(((bronzeTarget / 30) * d.dia).toFixed(2)));
+    const ritmoPrata  = historicoData.map(d => parseFloat(((prataTarget / 30) * d.dia).toFixed(2)));
     const ritmoOuro   = historicoData.map(d => parseFloat(((ouroTarget / 30) * d.dia).toFixed(2)));
     datasets = [
       { label: 'Receita Geral', data: historicoData.map(d => d.receita_geral), borderColor: '#1A1916', backgroundColor: 'rgba(26,25,22,0.08)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: '#1A1916' },
       { label: 'Ritmo Bronze', data: ritmoBronze, borderColor: '#A0522D', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Ritmo Prata',  data: ritmoPrata,  borderColor: '#607080', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
       { label: 'Ritmo Ouro',   data: ritmoOuro,   borderColor: '#8F6B1A', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
     ];
   } else if (tipo === 'stefani') {
-    const ritmoStefani = historicoData.map(d => parseFloat(((bronzeTarget * 0.3 / 30) * d.dia).toFixed(2)));
+    const ritmoStefBronze = historicoData.map(d => parseFloat(((bronzeTarget * 0.3 / 30) * d.dia).toFixed(2)));
+    const ritmoStefPrata  = historicoData.map(d => parseFloat(((prataTarget * 0.3 / 30) * d.dia).toFixed(2)));
+    const ritmoStefOuro   = historicoData.map(d => parseFloat(((ouroTarget * 0.3 / 30) * d.dia).toFixed(2)));
     datasets = [
       { label: 'Receita Stéfani', data: historicoData.map(d => d.receita_stefani), borderColor: '#607080', backgroundColor: 'rgba(96,112,128,0.08)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: '#607080' },
-      { label: 'Ritmo Bronze (30%)', data: ritmoStefani, borderColor: '#A0522D', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Ritmo Bronze', data: ritmoStefBronze, borderColor: '#A0522D', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Ritmo Prata',  data: ritmoStefPrata,  borderColor: '#607080', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Ritmo Ouro',   data: ritmoStefOuro,   borderColor: '#8F6B1A', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
     ];
   } else if (tipo === 'ticket') {
     datasets = [
