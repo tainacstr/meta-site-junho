@@ -762,6 +762,7 @@
       <span style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);">📈 Tendência acumulada</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button onclick="setChart('receita')" id="btnChartReceita" style="padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;border-radius:20px;cursor:pointer;border:1px solid var(--text);background:var(--text);color:#fff;">Receita</button>
+        <button onclick="setChart('desafio')" id="btnChartDesafio" style="padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);">🎯 Desafio</button>
         <button onclick="setChart('stefani')" id="btnChartStefani" style="padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);">Stéfani</button>
         <button onclick="setChart('ticket')" id="btnChartTicket" style="padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);">Ticket Médio</button>
         <button onclick="setChart('pedidos')" id="btnChartPedidos" style="padding:5px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);">Pedidos</button>
@@ -1302,7 +1303,7 @@ async function carregarDoCSV() {
 
 function setChart(tipo) {
   chartAtivo = tipo;
-  ['receita','stefani','ticket','pedidos'].forEach(t => {
+  ['receita','desafio','stefani','ticket','pedidos'].forEach(t => {
     const btn = document.getElementById('btnChart' + t.charAt(0).toUpperCase() + t.slice(1));
     if (btn) {
       btn.style.background = t === tipo ? 'var(--text)' : 'transparent';
@@ -1340,6 +1341,17 @@ function renderChart(tipo) {
       { label: 'Ritmo Bronze', data: ritmoBronze, borderColor: '#A0522D', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
       { label: 'Ritmo Prata',  data: ritmoPrata,  borderColor: '#607080', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
       { label: 'Ritmo Ouro',   data: ritmoOuro,   borderColor: '#8F6B1A', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+    ];
+  } else if (tipo === 'desafio') {
+    // Linhas de ritmo dos níveis do desafio (70k, 75k, 80k)
+    const ritmoN1 = historicoData.map(d => parseFloat(((70000 / 30) * d.dia).toFixed(2)));
+    const ritmoN2 = historicoData.map(d => parseFloat(((75000 / 30) * d.dia).toFixed(2)));
+    const ritmoN3 = historicoData.map(d => parseFloat(((80000 / 30) * d.dia).toFixed(2)));
+    datasets = [
+      { label: 'Receita Geral', data: historicoData.map(d => d.receita_geral), borderColor: '#1A1916', backgroundColor: 'rgba(26,25,22,0.08)', tension: 0.3, fill: true, pointRadius: 5, pointBackgroundColor: '#1A1916' },
+      { label: 'Nível 1 · R$300', data: ritmoN1, borderColor: '#A0522D', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Nível 2 · R$400', data: ritmoN2, borderColor: '#607080', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
+      { label: 'Nível 3 · R$500', data: ritmoN3, borderColor: '#8F6B1A', borderDash: [6,4], pointRadius: 0, tension: 0.1, fill: false },
     ];
   } else if (tipo === 'stefani') {
     const ritmoStefBronze = historicoData.map(d => parseFloat(((bronzeTarget * 0.3 / 30) * d.dia).toFixed(2)));
