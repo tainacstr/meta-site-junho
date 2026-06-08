@@ -747,6 +747,10 @@
     <div class="needed-grid" id="neededGrid"></div>
   </div>
 
+  <!-- DESAFIO SECTION -->
+  <div class="section-title">🎯 Desafio de Junho — Bônus extra</div>
+  <div class="meta-cards" id="desafioCards"></div>
+
   <!-- STEFANI SECTION -->
   <div class="section-title">Atendimento Online · Stéfani</div>
   <div class="stefani-row" id="stefaniCards"></div>
@@ -789,6 +793,13 @@ const METAS_GERAL = [
 ];
 
 const STEFANI_RATIO = 0.30; // 30% do geral
+
+// Desafio de junho — metas extras com bônus
+const DESAFIO = [
+  { tier: 'bronze', label: '🎯 Nível 1', target: 70000, bonus: 300 },
+  { tier: 'silver', label: '🎯 Nível 2', target: 75000, bonus: 400 },
+  { tier: 'gold',   label: '🎯 Nível 3', target: 80000, bonus: 500 },
+];
 
 const DIAS_MES = 30;
 
@@ -890,6 +901,7 @@ function calcular() {
 
   renderMetaCardsGeral(geral, diasRestantesGeral, ticketGeral, pedidosGeral);
   renderNeededGrid(geral, diasRestantesGeral);
+  renderDesafioCards(geral, diasRestantesGeral);
   renderStefaniCards(stefani, diasUteisRestantesStefani, geral, ticketStefani, pedidosStefani);
   renderSummary(geral, stefani, diasRestantesGeral, diasUteisRestantesStefani);
 }
@@ -945,6 +957,60 @@ function renderMetaCardsGeral(geral, diasRestantes, ticketGeral, pedidosGeral) {
         <div class="stat-row">
           <span class="stat-label">Comissão projetada</span>
           <span class="stat-value ${atingiu ? 'good' : 'neutral'}">${atingiu ? '<strong>' + fmt(comissaoAtual) + '</strong>' : fmt(comissaoMeta)}</span>
+        </div>
+        <span class="on-track-badge ${badgeClass}">${badgeText}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDesafioCards(geral, diasRestantes) {
+  const container = document.getElementById('desafioCards');
+  container.innerHTML = DESAFIO.map(d => {
+    const falta = Math.max(0, d.target - geral);
+    const progresso = pct(geral, d.target);
+    const atingiu = geral >= d.target;
+    const necessarioPorDia = diasRestantes > 0 ? falta / diasRestantes : 0;
+
+    let badgeClass = 'badge-warn', badgeText = '⏳ Em andamento';
+    if (atingiu) { badgeClass = 'badge-done'; badgeText = '🏆 Conquistado!'; }
+    else if (progresso >= 70) { badgeClass = 'badge-ok'; badgeText = '↑ No ritmo'; }
+    else if (progresso < 40 && diasRestantes < 15) { badgeClass = 'badge-no'; badgeText = '↓ Difícil'; }
+
+    return `
+    <div class="meta-card ${d.tier}">
+      <div class="meta-top">
+        <div class="meta-tier">
+          <span class="tier-label">${d.label}</span>
+          <span class="tier-pct">${progresso}%</span>
+        </div>
+        <div class="meta-target">${fmtK(d.target)}</div>
+        <div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:20px;background:var(--bg2);border:1px solid var(--border2);">
+          <span style="font-size:14px;">🎁</span>
+          <span style="font-size:12px;font-weight:700;color:var(--text);">Bônus: ${fmt(d.bonus)}</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${progresso}%"></div>
+        </div>
+        <div class="progress-labels">
+          <span>${fmt(geral)} acumulado</span>
+          <span>${fmt(falta)} restante</span>
+        </div>
+      </div>
+      <div class="meta-stats">
+        <div class="stat-row">
+          <span class="stat-label">Falta</span>
+          <span class="stat-value ${atingiu ? 'good' : ''}">${atingiu ? '🏆 Conquistado' : fmt(falta)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Meta/dia restante</span>
+          <span class="stat-value ${atingiu ? 'good' : 'warn'}">${atingiu ? '—' : fmtK(necessarioPorDia)}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Bônus a receber</span>
+          <span class="stat-value ${atingiu ? 'good' : 'neutral'}">${atingiu ? '<strong>' + fmt(d.bonus) + '</strong>' : fmt(d.bonus)}</span>
         </div>
         <span class="on-track-badge ${badgeClass}">${badgeText}</span>
       </div>
